@@ -369,8 +369,11 @@ class SeanceClient(discord.Client):
         # PythonSed accepts a file-like object, not a string, so we have to wrap the it in a StringIO object.
         new_content = sed.apply(StringIO(target.content), output=None)
 
-        # Sed returns a list of lines, but we need a single string, so...
-        new_content = '\n'.join(new_content)
+        # PythonSed already includes line endings in its output.
+        new_content = ''.join(new_content)
+        # Do not keep the final newline Sed adds to an unterminated input.
+        if not target.content.endswith('\n'):
+            new_content = new_content.removesuffix('\n')
 
         # Finally, perform the actual edit request to Discord's API.
         try:

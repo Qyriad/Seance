@@ -166,7 +166,11 @@ class SeanceClient(fluxer.Client):
             sed.script.compile()
 
         new_content = sed.apply(StringIO(target.content), output=None)
-        new_content = '\n'.join([line.strip() for line in new_content])
+        # PythonSed already includes line endings in its output.
+        new_content = ''.join(new_content)
+        # Do not keep the final newline Sed adds to an unterminated input.
+        if not target.content.endswith('\n'):
+            new_content = new_content.removesuffix('\n')
 
         # Submit the actual edit!
         try:
